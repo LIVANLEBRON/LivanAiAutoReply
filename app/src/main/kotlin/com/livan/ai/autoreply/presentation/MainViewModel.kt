@@ -126,23 +126,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun testOllamaConnection() {
         viewModelScope.launch {
             _isTestingOllama.value = true
-            val result = ollamaClient.testConnectionAndFetchModels(settings.value)
+            val current = settings.value
+            val result = ollamaClient.testConnectionAndFetchModels(current)
             _ollamaStatus.value = result
             if (result.isSuccess) {
-                if (result.resolvedHost != null && result.resolvedHost != settings.value.serverHost) {
-                    updateSettings(settings.value.copy(serverHost = result.resolvedHost))
+                var updated = settings.value
+                if (result.resolvedHost != null && result.resolvedHost != updated.serverHost) {
+                    updated = updated.copy(serverHost = result.resolvedHost)
                 }
                 if (result.models.isNotEmpty()) {
                     _availableModels.value = result.models
-                    if (settings.value.selectedModel.isBlank() || !result.models.contains(settings.value.selectedModel)) {
-                        val targetModel = when {
-                            result.models.contains("livan:latest") -> "livan:latest"
-                            result.models.contains("ivan:latest") -> "ivan:latest"
-                            result.models.contains("lfm3:latest") -> "lfm3:latest"
-                            else -> result.models.first()
+                    when (updated.resolvedProvider()) {
+                        com.livan.ai.autoreply.data.AiProvider.GEMINI -> {
+                            if (updated.geminiModel.isBlank() || !result.models.contains(updated.geminiModel)) {
+                                val target = result.models.firstOrNull { it == "gemini-3.5-flash-lite" }
+                                    ?: result.models.first()
+                                updated = updated.copy(geminiModel = target)
+                            }
                         }
-                        updateSettings(settings.value.copy(selectedModel = targetModel))
+                        com.livan.ai.autoreply.data.AiProvider.OPENAI_COMPAT -> {
+                            if (updated.openAiModel.isBlank() || !result.models.contains(updated.openAiModel)) {
+                                updated = updated.copy(openAiModel = result.models.first())
+                            }
+                        }
+                        com.livan.ai.autoreply.data.AiProvider.OLLAMA -> {
+                            if (updated.selectedModel.isBlank() || !result.models.contains(updated.selectedModel)) {
+                                val targetModel = when {
+                                    result.models.contains("livan:latest") -> "livan:latest"
+                                    result.models.contains("ivan:latest") -> "ivan:latest"
+                                    result.models.contains("lfm3:latest") -> "lfm3:latest"
+                                    else -> result.models.first()
+                                }
+                                updated = updated.copy(selectedModel = targetModel)
+                            }
+                        }
                     }
+                }
+                if (updated != settings.value) {
+                    updateSettings(updated)
                 }
             }
             _isTestingOllama.value = false

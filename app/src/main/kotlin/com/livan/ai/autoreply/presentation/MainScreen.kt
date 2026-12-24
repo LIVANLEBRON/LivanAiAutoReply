@@ -23,7 +23,7 @@ enum class NavigationTab(val title: String, val icon: ImageVector) {
     DASHBOARD("Inicio", Icons.Default.Home),
     CONTACTS("Contactos", Icons.Default.Person),
     PERSONALITY("Personalidad", Icons.Default.Face),
-    SERVER("Servidor", Icons.Default.Share),
+    SERVER("IA", Icons.Default.Share),
     HISTORY("Historial", Icons.Default.Notifications),
     SETTINGS("Ajustes", Icons.Default.Settings)
 }

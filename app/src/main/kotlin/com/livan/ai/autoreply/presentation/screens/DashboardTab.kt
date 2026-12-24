@@ -164,8 +164,9 @@ fun DashboardTab(
             }
         }
 
-        // 3. Ollama Server Status Card
+        // 3. AI Provider Status Card
         Card(
+            onClick = onNavigateToServer,
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -183,11 +184,11 @@ fun DashboardTab(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,
-                            contentDescription = "Servidor",
+                            contentDescription = "Motor IA",
                             tint = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "Servidor Ollama (Tailscale)",
+                            text = settings.activeProviderDisplayName(),
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 16.sp
                         )
@@ -205,12 +206,12 @@ fun DashboardTab(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Dirección: ${settings.serverHost}:${settings.serverPort}",
+                    text = "Conexión: ${settings.activeConnectionSummary()}",
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "Modelo: ${settings.selectedModel}",
+                    text = "Modelo: ${settings.activeModelName()}",
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

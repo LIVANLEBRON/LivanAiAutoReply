@@ -140,9 +140,9 @@ class ReplyEngine(
                     sender = parsed.sender,
                     incomingMessage = parsed.messageText,
                     status = ReplyStatus.ERROR_OLLAMA.name,
-                    errorMessage = error?.localizedMessage ?: "Error desconocido al consultar Ollama",
+                    errorMessage = error?.localizedMessage ?: "Error desconocido al consultar la IA",
                     latencyMs = latency,
-                    modelUsed = settings.selectedModel
+                    modelUsed = settings.activeModelName()
                 )
             )
             return false
@@ -155,9 +155,9 @@ class ReplyEngine(
                     sender = parsed.sender,
                     incomingMessage = parsed.messageText,
                     status = ReplyStatus.ERROR_OLLAMA.name,
-                    errorMessage = "Ollama devolvió una respuesta vacía",
+                    errorMessage = "El motor de IA devolvió una respuesta vacía",
                     latencyMs = latency,
-                    modelUsed = settings.selectedModel
+                    modelUsed = settings.activeModelName()
                 )
             )
             return false
@@ -179,7 +179,7 @@ class ReplyEngine(
                     replyMessage = finalReply,
                     status = ReplyStatus.PENDING_CONFIRMATION.name,
                     latencyMs = latency,
-                    modelUsed = settings.selectedModel
+                    modelUsed = settings.activeModelName()
                 )
             )
             return true
@@ -217,7 +217,7 @@ class ReplyEngine(
                     replyMessage = finalReply,
                     status = ReplyStatus.SENT.name,
                     latencyMs = latency,
-                    modelUsed = settings.selectedModel
+                    modelUsed = settings.activeModelName()
                 )
             )
             return true
@@ -230,7 +230,7 @@ class ReplyEngine(
                     status = ReplyStatus.ERROR_NETWORK.name,
                     errorMessage = "Fallo al enviar RemoteInput a WhatsApp",
                     latencyMs = latency,
-                    modelUsed = settings.selectedModel
+                    modelUsed = settings.activeModelName()
                 )
             )
             return false

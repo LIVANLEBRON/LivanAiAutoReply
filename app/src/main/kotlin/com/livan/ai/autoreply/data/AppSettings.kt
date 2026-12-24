@@ -2,9 +2,27 @@ package com.livan.ai.autoreply.data
 
 import kotlinx.serialization.Serializable
 
+enum class AiProvider(val displayName: String, val shortLabel: String) {
+    GEMINI("Google Gemini (Sin PC)", "Gemini"),
+    OPENAI_COMPAT("Groq / OpenAI API", "Groq / API"),
+    OLLAMA("Ollama Local (PC / Tailscale)", "Ollama PC");
+
+    companion object {
+        fun fromName(name: String?): AiProvider {
+            return entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: GEMINI
+        }
+    }
+}
+
 @Serializable
 data class AppSettings(
     val isMasterEnabled: Boolean = true,
+    val aiProvider: String = AiProvider.GEMINI.name,
+    val geminiApiKey: String = "",
+    val geminiModel: String = "gemini-3.5-flash-lite",
+    val openAiBaseUrl: String = "https://api.groq.com/openai/v1",
+    val openAiApiKey: String = "",
+    val openAiModel: String = "llama-3.3-70b-versatile",
     val serverHost: String = "100.89.243.4",
     val serverPort: Int = 11434,
     val apiEndpoint: String = "/api/chat",
@@ -20,6 +38,22 @@ data class AppSettings(
     val requireManualConfirmation: Boolean = false,
     val replyPrefix: String = ""
 ) {
+    fun resolvedProvider(): AiProvider = AiProvider.fromName(aiProvider)
+
+    fun activeModelName(): String = when (resolvedProvider()) {
+        AiProvider.GEMINI -> geminiModel.ifBlank { "gemini-3.5-flash-lite" }
+        AiProvider.OPENAI_COMPAT -> openAiModel.ifBlank { "llama-3.3-70b-versatile" }
+        AiProvider.OLLAMA -> selectedModel.ifBlank { "livan:latest" }
+    }
+
+    fun activeProviderDisplayName(): String = resolvedProvider().displayName
+
+    fun activeConnectionSummary(): String = when (resolvedProvider()) {
+        AiProvider.GEMINI -> if (geminiApiKey.isNotBlank()) "Nube directa (API Key configurada)" else "Falta pegar API Key en pestaña IA"
+        AiProvider.OPENAI_COMPAT -> openAiBaseUrl.trim().removeSuffix("/")
+        AiProvider.OLLAMA -> "$serverHost:$serverPort"
+    }
+
     fun getEffectiveSystemPrompt(): String {
         val preset = PersonalityPreset.fromName(defaultPersonality)
         return if (preset == PersonalityPreset.PERSONALIZADA && customSystemPrompt.isNotBlank()) {
